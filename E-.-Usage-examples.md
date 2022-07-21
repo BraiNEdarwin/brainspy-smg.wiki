@@ -1,5 +1,5 @@
 
-# SAMPLER EXAMPLE
+## SAMPLER EXAMPLE
   ```
    import matplotlib
     matplotlib.use('Agg')
@@ -17,9 +17,10 @@
     print(
         f"max out {OUTPUTS.max()} max min {OUTPUTS.min()} shape {OUTPUTS.shape}"
     )
-    plt.show()```
+    plt.show()
+```
 
-# EXAMPLE SIMPLE IV CURVE
+## EXAMPLE SIMPLE IV CURVE
 
 ```    from brainspy.utils.io import load_configs
     from brainspy.utils.pytorch import TorchUtils
@@ -53,4 +54,14 @@
     #plt.savefig(data_dir + "/iv_plot")
 
     plt.show()
-    #measurement.driver.close_tasks()```
+    #measurement.driver.close_tasks()
+```
+## Example multiple iv curves
+```    from brainspy.utils.io import load_configs
+
+    configs = load_configs(
+        'configs/utils/brains_ivcurve_template.yaml')
+
+    test = MultiIVMeasurement(configs)
+    test.run_test()
+```

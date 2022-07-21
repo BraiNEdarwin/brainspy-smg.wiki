@@ -64,6 +64,6 @@
         'configs/utils/brains_ivcurve_template.yaml')
 
     test = MultiIVMeasurement(configs)
-    test.run_test()
-    multi_iv_plot(self.configs, inputs, output)
+    configs, inputs, output = test.run_test()
+    multi_iv_plot(configs, inputs, output)
 ```

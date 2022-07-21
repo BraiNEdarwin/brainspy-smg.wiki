@@ -1,5 +1,5 @@
 
-
+# SAMPLER EXAMPLE
   ```
    import matplotlib
     matplotlib.use('Agg')
@@ -18,6 +18,8 @@
         f"max out {OUTPUTS.max()} max min {OUTPUTS.min()} shape {OUTPUTS.shape}"
     )
     plt.show()```
+
+# EXAMPLE SIMPLE IV CURVE
 
 ```    from brainspy.utils.io import load_configs
     from brainspy.utils.pytorch import TorchUtils

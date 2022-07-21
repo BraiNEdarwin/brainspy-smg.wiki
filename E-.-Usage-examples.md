@@ -58,10 +58,12 @@
 ```
 ## Example multiple iv curves
 ```    from brainspy.utils.io import load_configs
+    from bspysmg.utils.plots import multi_iv_plot
 
     configs = load_configs(
         'configs/utils/brains_ivcurve_template.yaml')
 
     test = MultiIVMeasurement(configs)
     test.run_test()
+    multi_iv_plot(self.configs, inputs, output)
 ```

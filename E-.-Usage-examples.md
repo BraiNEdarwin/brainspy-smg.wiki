@@ -77,13 +77,7 @@ import torch
 DATA_NAMES = ['training', 'validation', 'test']
 
 
-def get_random_phases(activation_electrode_no=7, first_zero=True):
-    phases = (torch.rand((3, activation_electrode_no)) -
-              0.5) * 720  # Get values between -360 and 360 (degrees)
-    phases *= (math.pi / 180)  # convert to radians
-    if first_zero:  # Enable the training dataset to have zero phase
-        phases[0] *= 0
-    return phases.detach().cpu().numpy().tolist()
+
 
 if __name__ == '__main__':
     import matplotlib
@@ -96,7 +90,7 @@ if __name__ == '__main__':
     dataset_paths = []
     data_name_base = 'custom_model'
     number_batches = [3880,388,388]
-    phases = get_random_phases()
+    #phases = get_random_phases()
 
 
     smg_configs = load_configs("configs/training/smg_configs_template.yaml")
@@ -105,7 +99,6 @@ if __name__ == '__main__':
         sampler_configs = load_configs(
         'configs/sampling/sampling_configs_template_cdaq_to_cdaq.yaml')
         sampler_configs['data_name'] = data_name_base + DATA_NAMES[i]
-        sampler_configs['input_data']['phase'] = phases[i]
         sampler_configs['input_data']['number_batches'] = number_batches[i]
 
         sampler = Sampler(sampler_configs)

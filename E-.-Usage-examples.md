@@ -57,11 +57,12 @@
     #measurement.driver.close_tasks()
 ```
 ## Example multiple iv curves
-```    from brainspy.utils.io import load_configs
+```    
+    from brainspy.utils.io import load_configs
     from bspysmg.utils.plots import multi_iv_plot
+    from bspysmg.utils.iv.multiple import MultiIVMeasurement
 
-    configs = load_configs(
-        'configs/utils/brains_ivcurve_template.yaml')
+    configs = load_configs('ivcurve.yaml')
 
     test = MultiIVMeasurement(configs)
     configs, inputs, output = test.run_test()

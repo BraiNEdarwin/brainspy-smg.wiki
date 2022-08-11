@@ -46,7 +46,7 @@
             show_plot=True,
             close=False)
         axs[j, i - (j * 4)].plot(inputs,
-                                 TorchUtils.to_numpy(outputs),
+                                 outputs,
                                  label='IV Curve for electrode ' + str(i))
         axs[j, i - (j * 4)].set_xlabel('Voltage (V)')
         axs[j, i - (j * 4)].set_ylabel('Current (nA)')

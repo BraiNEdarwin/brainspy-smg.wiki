@@ -1,4 +1,43 @@
-This library is intended to be used as for the exploration, sampling of data, training and maintenance of surrogate models. The user is meant to create its own project, and use the different available methods for such purpose. The library is divided into three main parts:
+This library is intended to be used as for the exploration, sampling of data, training and maintenance of surrogate models. The user is meant to create their own project, and use the different available methods for such purpose. The library is divided into three main parts:
 * data: Main package for handling everything related to data acquisition and preprocessing.
 * train: It provides an algorithm for training a surrogate model and producing all required data for using it with brains-py.  
 * utils: A set of classes to provide support in useful tasks that are typically required when using the library.
+
+## 1. Data (Acquisition and Preprocessing) ##
+### 1.1 Sampling
+The sampling package includes the class Sampler in order to manage the connection to the drivers, the generation of signals to be sent to the device, and the creation of a text file (IO.dat) to store the input-output relationship. The class is constantly writing on the same text file (IO.dat), to avoid having all data in memory. IO.dat will also contain the configuration with which the data was sampled. This is useful to automatically obtain useful information for the surrogate model about the electrodes of the device.
+ 
+### 1.2 Postprocessing
+It reads the IO.dat file and applies some postprocessing. The output from the devices typically produces a low-intensity current that is in the order of nano-Amperes (nA). In order to measure such a small current, the device transforms it to a Voltage with an Operational Amplifier. This operational amplifier has some limitations in the output range that it can measure, after which the data is clipped. This clipping is around one value, rather than being a strict value. Depending on the purpose of the research, it might be needed to clip the data from the device. There are two options:
+* Applying (strict) clipping during postprocessing: If this is applied, the deep neural network will extrapolate values outside of the clipping value. These values are, in principle accurate, but there is no way to verify them on hardware, as the hardware would be clipped by the operational amplifier.
+* Not apply any clipping during postprocessing: If no clipping is applied, the deep neural network will try to adjust to the values of the clipping. Since these are not always fixed, it might struggle to get accurate responses near the clipping value, although it will perform very well on the rest of the range.
+
+During the postprocessing of the data, a charging signal and a reference signal are extracted from the sampled data. These signals can be used later on to compare how a device is behaving in the present against how it was behaving during the sampling, against the same fraction of input data. 
+
+The postprocessing also extracts information about the electrodes from the configurations with which the data was sampled. This information is needed by brains-py to use it as a surrogate model, and it consists of:
+            * electrode_no: int
+                Total number of electrodes in the device
+            * activation_electrodes: dict
+                - electrode_no: int
+                    Number of activation electrodes used for gathering the data
+                - voltage_ranges: list
+                    Voltage ranges are used for gathering the data. It contains the ranges per
+                    electrode, where the shape is (electrode_no,2). Being 2 the minimum and maximum
+                    of the ranges, respectively.
+            * output_electrodes: dict
+                - electrode_no : int
+                    Number of output electrodes used for gathering the data
+                - clipping_value: list[float,float]
+                    The value is used to apply a clipping to the sampling data within the specified values.
+                - amplification: float
+                    Amplification correction factor used in the device to correct the amplification
+                    applied to the output current in order to convert it into voltage before its
+                    readout.
+
+ Finally, the postprocessing saves the data from a txt into a compressed numpy file (postprocessed_data.npz).
+### 1.3 Dataset
+The dataset class is a child of torch.utils.data.Dataset. It simply loads the data from a NumPy file and treats the outputs as if they were current in nA, but divides them with the amplification factor. It also loads the relevant information from the electrodes, to save them into the surrogate model.
+
+## 2. Training ##
+
+## 3. Utils ##

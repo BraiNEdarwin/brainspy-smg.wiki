@@ -33,5 +33,11 @@ The postprocessing also extracts information about the electrodes from the confi
 The dataset class is a child of torch.utils.data.Dataset. It simply loads the data from a NumPy file and treats the outputs as if they were current in nA, but divides them with the amplification factor. It also loads the relevant information from the electrodes, to save them into the surrogate model.
 
 ## 2. Training ##
+It has a default algorithm to train the data taking into account the conversion into nano-Amperes. It performs a gradient descent based regression problem with a given neural network structure, printing the information in nano-Amperes, as the root mean squared error. It also creates several useful plots to check how the training went and compare the regions with most error in the model.
 
 ## 3. Utils ##
+
+### 3.1 Consistency ##
+### 3.2 Inputs ##
+### 3.3 Pipeline ##
+### 3.4 Plots ##

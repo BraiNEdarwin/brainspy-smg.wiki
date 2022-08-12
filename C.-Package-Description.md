@@ -1,1 +1,4 @@
-a
+This library is intended to be used as for the exploration, sampling of data, training and maintenance of surrogate models. The user is meant to create its own project, and use the different available methods for such purpose. The library is divided into three main parts:
+* data: Main package for handling everything related to data acquisition and preprocessing.
+* train: It provides a default algorithm for training a surrogate model and producing all required data for using it with brains-py.  
+* utils: A set of classes to provide support in useful tasks that are typically required when using the library.

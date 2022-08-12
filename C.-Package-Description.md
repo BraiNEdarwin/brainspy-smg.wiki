@@ -15,24 +15,18 @@ It reads the IO.dat file and applies some postprocessing. The output from the de
 During the postprocessing of the data, a charging signal and a reference signal are extracted from the sampled data. These signals can be used later on to compare how a device is behaving in the present against how it was behaving during the sampling, against the same fraction of input data. 
 
 The postprocessing also extracts information about the electrodes from the configurations with which the data was sampled. This information is needed by brains-py to use it as a surrogate model, and it consists of:
-            * electrode_no: int
-                Total number of electrodes in the device
-            * activation_electrodes: dict
-                - electrode_no: int
-                    Number of activation electrodes used for gathering the data
-                - voltage_ranges: list
-                    Voltage ranges are used for gathering the data. It contains the ranges per
-                    electrode, where the shape is (electrode_no,2). Being 2 the minimum and maximum
-                    of the ranges, respectively.
-            * output_electrodes: dict
-                - electrode_no : int
-                    Number of output electrodes used for gathering the data
-                - clipping_value: list[float,float]
-                    The value is used to apply a clipping to the sampling data within the specified values.
-                - amplification: float
-                    Amplification correction factor used in the device to correct the amplification
-                    applied to the output current in order to convert it into voltage before its
-                    readout.
+* electrode_no: Total number of electrodes in the device
+* activation_electrodes: 
+                 * electrode_no: Number of activation electrodes used for gathering the data
+                 * voltage_ranges: Voltage ranges are used for gathering the data. It contains the ranges per
+                     electrode, where the shape is (electrode_no,2). Being 2 the minimum and maximum
+                     of the ranges, respectively.
+* output_electrodes: 
+                 * electrode_no : Number of output electrodes used for gathering the data
+                 * clipping_value: The value is used to apply a clipping to the sampling data within the specified values.
+                 * amplification: Amplification correction factor used in the device to correct the amplification
+                     applied to the output current in order to convert it into voltage before its
+                     readout.
 
  Finally, the postprocessing saves the data from a txt into a compressed numpy file (postprocessed_data.npz).
 ### 1.3 Dataset

@@ -165,10 +165,10 @@ You can use the sampler by just instantiating the sampler class and calling the 
 
     inputs, outputs, info_dictionary = post_process(path_to_data, clipping_value=None)
     print(f"max out {OUTPUTS.max()} max min {OUTPUTS.min()} shape {OUTPUTS.shape}"
-
+  ```
 ## 2. Training
 
-It has a default algorithm to train the data taking into account the conversion into nano-Amperes. It performs a gradient descent-based regression problem with a given neural network structure. The neural network structure can be defined using  printing the information in nano-Amperes, as the root mean squared error. Note that the model is trained with the original nA current, and not the converted-to-voltage value that comes out from the operational amplifier. 
+It has a default algorithm to train the data taking into account the conversion into nano-Amperes. It performs a gradient descent-based regression problem with a given neural network structure. The neural network structure can be defined using printing the information in nano-Amperes, as the root mean squared error. Note that the model is trained with the original nA current, and not the converted-to-voltage value that comes out from the operational amplifier. 
 
 It also creates several useful plots to check how the training went and compare the regions with most error in the model. The default 
 

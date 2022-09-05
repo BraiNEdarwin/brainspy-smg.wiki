@@ -39,7 +39,7 @@ It reads the IO.dat file and converts it into a NumPy array, saving it together 
     
     - electrode no: Number of activation electrodes used for gathering the data
       
-    - voltage_ranges: Voltage ranges are used for gathering the data. It contains the ranges per activation electrode, where the shape is (electrode_no, 2). Being the second dimension of the shape the representation for the minimum and maximum of the ranges, respectively. This allows to access the minimum voltage ranges as ranges[:,0] and the maximum voltage ranges as [:,1].
+    - voltage_ranges: Voltage ranges are used for gathering the data. It contains the ranges per activation electrode, where the shape is (electrode_no, 2). Being the second dimension of the shape the representation for the minimum and maximum of the ranges, respectively. This allows to access the minimum activation voltage ranges as ranges[:,0] and the maximum activation voltage ranges as [:,1].
       
   
   - output_electrodes:

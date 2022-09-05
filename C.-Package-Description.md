@@ -6,14 +6,14 @@ This library is intended to be used as for the exploration, sampling of data, tr
 ## 1. Data (Acquisition and Preprocessing) ##
 ### 1.1 Sampling
 The sampling package includes the class Sampler in order to manage the connection to the drivers, the generation of signals to be sent to the device, and the creation of a text file (IO.dat) to store the input-output relationship. The class is constantly writing on the same text file (IO.dat), to avoid having all data in memory. The data is divided into the same number of columns as the number of electrodes in the device. For example, in an 8 electrode device with 7 activation electrodes and a single readout electrode, this is specified in the first row of the text file, as follows:
-'''# Input 0, Input 1, Input 2, Input 3, Input 4, Input 5, Input 6, Output 0'''
+```# Input 0, Input 1, Input 2, Input 3, Input 4, Input 5, Input 6, Output 0```
 
 The text file can be loaded into memory as a numpy array, as follows:
-'''
+```
 import numpy as np
 data = np.loadtxt("IO.dat")
 
-'''
+```
  
 ### 1.2 Postprocessing
 It reads the IO.dat file and applies some postprocessing. The output from the devices typically produces a low-intensity current that is in the order of nano-Amperes (nA). In order to measure such a small current, the device transforms it to a Voltage with an Operational Amplifier. This operational amplifier has some limitations in the output range that it can measure, after which the data is clipped. This clipping is around one value, rather than being a strict value. Depending on the purpose of the research, it might be needed to clip the data from the device. There are two options:

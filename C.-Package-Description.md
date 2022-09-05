@@ -149,7 +149,7 @@ It reads the IO.dat file and converts it into a NumPy array, saving it together 
   
   The dataset class is a child of torch.utils.data.Dataset. It simply loads the data from a NumPy file and treats the outputs as if they were current in nA, but divides them with the amplification factor. It also loads the relevant information from the electrodes, to save them into the surrogate model.
 
-### 1.3 Example
+  ### 1.4 Usage Example of data acquisition and postprocessing
   ```
     import matplotlib
     matplotlib.use('Agg') # To allow non-graphical plotting

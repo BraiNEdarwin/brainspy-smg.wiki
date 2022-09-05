@@ -116,7 +116,7 @@ input_data:
                 
   number_batches: 3880 # Default value for a nice coverage: 3880
 ```
-You can use the sampler by just instantiating the sampler class, as follows:
+
 
 
 ### 1.2 Postprocessing
@@ -150,6 +150,7 @@ It reads the IO.dat file and converts it into a NumPy array, saving it together 
   The dataset class is a child of torch.utils.data.Dataset. It simply loads the data from a NumPy file and treats the outputs as if they were current in nA, but divides them with the amplification factor. It also loads the relevant information from the electrodes, to save them into the surrogate model.
 
   ### 1.4 Usage Example of data acquisition and postprocessing
+You can use the sampler by just instantiating the sampler class and calling the sample() method. This method returns to the path were the data was saved, you can reuse it for calling the postprocessing. The example goes as follows:
   ```
     import matplotlib
     matplotlib.use('Agg') # To allow non-graphical plotting

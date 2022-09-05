@@ -21,6 +21,104 @@ import numpy as np
 data = np.loadtxt("IO.dat")
 ```
 
+The default configurations to perform this task are as follows:
+```
+save_directory: tmp/my_save_dir # directory path to save the sampled data
+data_name: awesome_device # Please specify a proper name for your sampling measurement.
+driver:
+  instrument_type: cdaq_to_cdaq # Type of driver that will be loaded
+  inverted_output: True # If the amplifier circuitry is inverting amplifier
+  instruments_setup: 
+        multiple_devices: False  # Whether you want to gather data from single or multiple devices at the same time. The last option is only possible for a PCB with support for multiple devices.
+        # If True, device names (e.g., A: ) should be specified
+        # If false, device names should be removed.
+
+        activation_sampling_frequency: 5000 # Digital-to-Analogue Converter (DAC) module update rate
+        readout_sampling_frequency: 10000 # Analogue-to-Digital Converter (ADC) sampling rate
+
+        #If true, the oversampled points will be averaged
+        #If false, the oversampled points will be presented as they are.
+        average_io_point_difference: True # Whenever there is a sampling time difference between the DAC and ADC whether if you want to average it or not. For example in this case the DAC is set to 5000 Hz and the ADC to 10000 Hz, leading to a readout that is two points per point that is sent. 
+        # Note: For sampling data for a surrogate model, this option MUST be true, regardless of DAC/ADC sampling rates.
+
+        trigger_source: cDAQ2 # What will be the triggering source to start the reading. This can be checked in the NI Max software.
+        
+        activation_instrument: cDAQ2Mod1 # Module of the chassis that will be used for sending data to the device
+        activation_channels: [4, 3, 5, 2, 0, 7, 1] # Analogue channels of DAC from which data will be sent to the device. This depends on how the device was wire bonded to the DAC. If you did not wire-bond the device yourself, check the original schematic that contains this information.
+        # The devices might perform in a different way depending on what ranges are you using. Shallower ranges might prevent the exploitation of the whole functionality of the device, while broader ranges might damage the device. There is a sweet spot that needs to be found before gathering the sampling data. There is more information about this on the Jupyter notebooks available in brainspy-tasks, particularly on the execution of IV curves. Once the activation voltage ranges are defined, these will be saved within the surrogate model, to allow software-based linear transformations from any range into their corresponding ranges for the electrodes chosen as data input electrodes. 
+        activation_voltage_ranges: 
+                [-0.46 ,  0.48], # According to these configurations, ranges corresponding to DAC channel 4
+                [-1.35 ,  1 ], # According to these configurations, ranges corresponding to DAC channel 3
+                [-1.4   ,  1.2], # According to these configurations, ranges corresponding to DAC channel 5
+                [-1.4   ,  1.45], # According to these configurations, ranges corresponding to DAC channel 2
+                [-1.4   ,  0.9  ], # According to these configurations, ranges corresponding to DAC channel 0
+                [-1.4 ,  1.5], # According to these configurations, ranges corresponding to DAC channel 7
+                [-1.2 ,  0.3] # According to these configurations, ranges corresponding to DAC channel 1
+                ] 
+
+# Note: Activation voltage ranges SHOULD be fine-tuned for a better surrogate model.
+# Please modify them according to a sample batch
+# Desired sample batch should NOT contain clipping (positive and negative current values)
+# Desired sample batch should have a balanced current distribution
+
+        activation_channel_mask: [1,1,1,1,1,1,1] # Whether you want to omit a certain channel (by setting it to zero). In this case all channels are accepted, if we wanted to remove channel 4, we would do [0,1,1,1,1,1,1].
+
+        readout_instrument: cDAQ2Mod8 # Module of the chassis that will read the output(s) from the device
+        readout_channels: [3] # Analogue input channel(s) of ADC, from which the output(s) of the device will be read.
+
+  amplification: [39.17] # Amplification factor of Amplifier;
+  # Maximum/Minimum measured current: +158/-158 nA
+  # Maximum/Minimum Op Amp. output voltage: +4/-4 V
+  # Amplification equation: abs(Maximum measured current)/abs(Maximum Op. Amp output voltage)
+  # Amplification: 158/4 = 39.5
+  # Note that amplification value should be re-calculated for each setup seperately.
+
+setup_insights:
+  #does not take effect on measurements, for documenting purposes.
+  gain_info: 50MOhm # Feedback resistance of Op. Amp; 
+  # [6,0,1,5,2,4,3]
+  schematic: "\t   ao1   ao6   ao0\n
+  \t    #     #     #\n
+  \tao3 #           # output\n     
+  \t    #     #     #\n
+  \t   ao5   ao2   ao4\n"
+  setup_name: 'quick' # It can be Darwin, Pinky, Brains, Quick or any other name you want
+  device_comments: 'Electrode 3 not working properly.' # This is an example of a comment
+  device_material: 'Boron doped silicon'
+
+
+input_data:
+
+  input_distribution: sawtooth # Desired data shape for data sampling.
+
+  activation_electrode_no: 7 # Number of inputs to the device;
+  # activation_electrode_no = #control_electrodes + #input_electrodes
+
+  readout_electrode_no: 1 # Number of output(s) specified for the device;
+  # Note: Multiple output device requires dedicated PCB and setup configuration.
+
+  input_frequency: [2, 3, 5, 7, 13, 17, 19] # Input frequencies;
+  # These need to be prime numbers. They will be square rooted and multiplied by a factor.
+  
+  random_phase_shift_each: 1
+  phase: [-1.9869,  0.6518,  5.7237, -1.3900,  4.1251, -1.5166, -5.2384] # Phase shift in the input signals per activation channel.
+  
+  
+  # Amplitude and offset are calculated from the voltage_ranges specified in the driver/instrument_setup configs field.
+  # Amplitude: [0.55, 0.95, 0.95, 0.95, 0.95, 0.95, 0.55] # Example
+  # Offset: [-0.15,-0.25,-0.25,-0.25,-0.25,-0.25,-0.15] # Example
+
+  ramp_time: 0.4 # Ammount of time used to ramp up to the 
+
+  batch_time: 0.5 #50 # Batch time in seconds. This is used to calculate the batch_size (batch_time * sampling_frequency), 
+                # which is, in turn,  used to calculate the total number of samples (total_sample_no * batch_size). 
+                # By default 50, with a sampling frequency of 50 Hz. 
+                # A standard value to calculate this is: 50*50/activation_frequency
+                
+  number_batches: 3880 # Default value: 3880
+
+
+
 ### 1.2 Postprocessing
 
 It reads the IO.dat file and converts it into a NumPy array, saving it together with the original configurations with which the data for training the device was sampled into a compressed NumPy file named postprocessed_data.npz. During this process, it also performs the following:
@@ -54,7 +152,9 @@ It reads the IO.dat file and converts it into a NumPy array, saving it together 
 
 ## 2. Training
 
-It has a default algorithm to train the data taking into account the conversion into nano-Amperes. It performs a gradient descent based regression problem with a given neural network structure, printing the information in nano-Amperes, as the root mean squared error. It also creates several useful plots to check how the training went and compare the regions with most error in the model.
+It has a default algorithm to train the data taking into account the conversion into nano-Amperes. It performs a gradient descent-based regression problem with a given neural network structure. The neural network structure can be defined using  printing the information in nano-Amperes, as the root mean squared error. Note that the model is trained with the original nA current, and not the converted-to-voltage value that comes out from the operational amplifier. 
+
+It also creates several useful plots to check how the training went and compare the regions with most error in the model. The default 
 
 ## 3. Utils
 

@@ -21,7 +21,7 @@ import numpy as np
 data = np.loadtxt("IO.dat")
 ```
 
-The default configurations to perform this task are as follows:
+The default YAML configurations to perform this task are as follows:
 ```
 save_directory: tmp/my_save_dir # directory path to save the sampled data
 data_name: awesome_device # Please specify a proper name for your sampling measurement.
@@ -116,6 +116,7 @@ input_data:
                 
   number_batches: 3880 # Default value for a nice coverage: 3880
 ```
+You can use the sampler by just instantiating the sampler class, as follows:
 
 
 ### 1.2 Postprocessing
@@ -147,7 +148,22 @@ It reads the IO.dat file and converts it into a NumPy array, saving it together 
   ### 1.3 Dataset
   
   The dataset class is a child of torch.utils.data.Dataset. It simply loads the data from a NumPy file and treats the outputs as if they were current in nA, but divides them with the amplification factor. It also loads the relevant information from the electrodes, to save them into the surrogate model.
-  
+
+### 1.3 Example
+  ```
+    import matplotlib
+    matplotlib.use('Agg') # To allow non-graphical plotting
+
+    from brainspy.utils.io import load_configs # To allow loading configs from a yaml file
+    from bspysmg.data.postprocess import post_process
+
+    sampling_configs = load_configs('configs/sampling/sampling_configs_template_cdaq_to_cdaq.yaml')
+
+    sampler = Sampler(sampling_configs)
+    path_to_data = sampler.sample()
+
+    inputs, outputs, info_dictionary = post_process(path_to_data, clipping_value=None)
+    print(f"max out {OUTPUTS.max()} max min {OUTPUTS.min()} shape {OUTPUTS.shape}"
 
 ## 2. Training
 

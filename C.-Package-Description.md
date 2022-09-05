@@ -116,7 +116,7 @@ input_data:
                 # A standard value to calculate this is: 50*50/activation_frequency
                 
   number_batches: 3880 # Default value: 3880
-
+```
 
 
 ### 1.2 Postprocessing

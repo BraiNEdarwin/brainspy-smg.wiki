@@ -75,8 +75,7 @@ driver:
 
 setup_insights:
   #does not take effect on measurements, for documenting purposes.
-  gain_info: 50MOhm # Feedback resistance of Op. Amp; 
-  # [6,0,1,5,2,4,3]
+  gain_info: 50MOhm # Feedback resistance of Op. Amp
   schematic: "\t   ao1   ao6   ao0\n
   \t    #     #     #\n
   \tao3 #           # output\n     
@@ -89,7 +88,7 @@ setup_insights:
 
 input_data:
 
-  input_distribution: sawtooth # Desired data shape for data sampling.
+  input_distribution: sawtooth # Desired data shape for data sampling. When sawtooth taken, there is better coverage on points that are closer to the ranges per electrode, when sinewave is taken there is a bit less coverage for those areas, but faster coverage overall.
 
   activation_electrode_no: 7 # Number of inputs to the device;
   # activation_electrode_no = #control_electrodes + #input_electrodes
@@ -100,22 +99,22 @@ input_data:
   input_frequency: [2, 3, 5, 7, 13, 17, 19] # Input frequencies;
   # These need to be prime numbers. They will be square rooted and multiplied by a factor.
   
-  random_phase_shift_each: 1
-  phase: [-1.9869,  0.6518,  5.7237, -1.3900,  4.1251, -1.5166, -5.2384] # Phase shift in the input signals per activation channel.
+  phase: [0,  0,  0, 0,  0, 0, 0] # Phase shift in the input signals per activation channel.
+  random_phase_shift_each: 1 # After how many sampling batches do you want to shift your phase again, this ensures faster coverage of the whole input space. Leave it as 0 if you do not want any phase changes. 
   
   
   # Amplitude and offset are calculated from the voltage_ranges specified in the driver/instrument_setup configs field.
   # Amplitude: [0.55, 0.95, 0.95, 0.95, 0.95, 0.95, 0.55] # Example
   # Offset: [-0.15,-0.25,-0.25,-0.25,-0.25,-0.25,-0.15] # Example
 
-  ramp_time: 0.4 # Ammount of time used to ramp up to the 
+  ramp_time: 0.4 # After and before sending a batch, the signal starts and ends from/to zero, and goes up again. This enables the device to stabilise. This variable indicates the amount of time used to ramp up/down to/from the sampling batch.
 
   batch_time: 0.5 #50 # Batch time in seconds. This is used to calculate the batch_size (batch_time * sampling_frequency), 
                 # which is, in turn,  used to calculate the total number of samples (total_sample_no * batch_size). 
                 # By default 50, with a sampling frequency of 50 Hz. 
                 # A standard value to calculate this is: 50*50/activation_frequency
                 
-  number_batches: 3880 # Default value: 3880
+  number_batches: 3880 # Default value for a nice coverage: 3880
 ```
 
 

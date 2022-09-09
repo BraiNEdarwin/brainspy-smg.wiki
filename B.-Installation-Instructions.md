@@ -1,1 +1,1 @@
-a
+Follow the installation instructions at https://github.com/BraiNEdarwin/brains-py/wiki/B.-Installation-Instructions

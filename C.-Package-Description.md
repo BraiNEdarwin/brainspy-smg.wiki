@@ -1,4 +1,4 @@
-This library is intended to be used as for the exploration, sampling of data, training and maintenance of surrogate models. The user is meant to create their own project, and use the different available methods for such purpose. The library is divided into three main parts:
+This library is intended to be used for the exploration, sampling of data, training and maintenance of surrogate models. The user is meant to create their own project, and use the different available methods for such purpose. The library is divided into three main parts:
 
 - data: Main package for handling everything related to data acquisition and preprocessing.
 - train: It provides an algorithm for training a surrogate model and producing all required data for using it with brains-py.
@@ -8,7 +8,7 @@ This library is intended to be used as for the exploration, sampling of data, tr
 
 ### 1.1 Sampling
 
-The sampling package includes the class Sampler in order to manage the connection to the drivers, the generation of signals to be sent to the device, and the creation of a text file (IO.dat) to store the input-output relationship. The class is constantly writing on the same text file (IO.dat), to avoid having all data in memory. The data is divided into the same number of columns as the number of electrodes in the device. For example, in an 8 electrode device with 7 activation electrodes and a single readout electrode, this is specified in the first row of the text file, as follows:
+The sampling package includes the class Sampler in order to manage the connection to the drivers, the generation of signals to be sent to the device, and the creation of a text file (IO.dat) to store the input-output relationship. The class is constantly writing on the same text file (IO.dat), to avoid having all data in memory. The data is divided into the same number of columns as the number of electrodes in the device. For example, in an 8-electrode device with 7 activation electrodes and a single readout electrode, this is specified in the first row of the text file, as follows:
 
 ```
 # Input 0, Input 1, Input 2, Input 3, Input 4, Input 5, Input 6, Output 0
@@ -41,7 +41,7 @@ driver:
         average_io_point_difference: True # Whenever there is a sampling time difference between the DAC and ADC whether if you want to average it or not. For example in this case the DAC is set to 5000 Hz and the ADC to 10000 Hz, leading to a readout that is two points per point that is sent. 
         # Note: For sampling data for a surrogate model, this option MUST be true, regardless of DAC/ADC sampling rates.
 
-        trigger_source: cDAQ2 # What will be the triggering source to start the reading. This can be checked in the NI Max software.
+        trigger_source: cDAQ2 # Defines what the triggering source to start the reading will be. This can be checked in the NI Max software.
         
         activation_instrument: cDAQ2Mod1 # Module of the chassis that will be used for sending data to the device
         activation_channels: [4, 3, 5, 2, 0, 7, 1] # Analogue channels of DAC from which data will be sent to the device. This depends on how the device was wire bonded to the DAC. If you did not wire-bond the device yourself, check the original schematic that contains this information.
@@ -71,7 +71,7 @@ driver:
   # Maximum/Minimum Op Amp. output voltage: +4/-4 V
   # Amplification equation: abs(Maximum measured current)/abs(Maximum Op. Amp output voltage)
   # Amplification: 158/4 = 39.5
-  # Note that amplification value should be re-calculated for each setup seperately.
+  # Note that amplification value should be re-calculated for each setup separately.
 
 setup_insights:
   #does not take effect on measurements, for documenting purposes.
@@ -88,7 +88,7 @@ setup_insights:
 
 input_data:
 
-  input_distribution: sawtooth # Desired data shape for data sampling. When sawtooth taken, there is better coverage on points that are closer to the ranges per electrode, when sinewave is taken there is a bit less coverage for those areas, but faster coverage overall.
+  input_distribution: sawtooth # Desired data shape for data sampling. When sawtooth is taken, there is better coverage on points that are closer to the ranges per electrode, when sinewave is taken there is a bit less coverage for those areas, but faster coverage overall.
 
   activation_electrode_no: 7 # Number of inputs to the device;
   # activation_electrode_no = #control_electrodes + #input_electrodes
@@ -123,7 +123,7 @@ input_data:
 
 It reads the IO.dat file and converts it into a NumPy array, saving it together with the original configurations with which the data for training the device was sampled into a compressed NumPy file named postprocessed_data.npz. During this process, it also performs the following:
 
-- Clipping (Optional): The output from the devices typically produces a low-intensity current that is in the order of nano-Amperes (nA). In order to measure such a small current, the device transforms it to a Voltage with an Operational Amplifier. This operational amplifier has some limitations in the output range that it can measure, after which the data is clipped. This clipping is around one value, rather than being a strict value. Depending on the purpose of the research, it might be needed to clip the data from the device. There are two options:
+- Clipping (Optional): The output from the devices typically produces a low-intensity current that is in the order of nano-Amperes (nA). In order to measure such a small current, the device transforms it into a Voltage with an Operational Amplifier. This operational amplifier has some limitations in the output range that it can measure, after which the data is clipped. This clipping is around one value, rather than being a strict value. Depending on the purpose of the research, it might be needed to clip the data from the device. There are two options:
   
   - Applying (strict) clipping during postprocessing: If this is applied, the deep neural network will extrapolate values outside of the clipping value. These values are, in principle accurate, but there is no way to verify them on hardware, as the hardware would be clipped by the operational amplifier.
   - Not apply any clipping during postprocessing: If no clipping is applied, the deep neural network will try to adjust to the values of the clipping. Since these are not always fixed, it might struggle to get accurate responses near the clipping value, although it will perform very well on the rest of the range.
@@ -150,7 +150,7 @@ It reads the IO.dat file and converts it into a NumPy array, saving it together 
   The dataset class is a child of torch.utils.data.Dataset. It simply loads the data from a NumPy file and treats the outputs as if they were current in nA, but divides them with the amplification factor. It also loads the relevant information from the electrodes, to save them into the surrogate model.
 
   ### 1.4 Usage Example of data acquisition and postprocessing
-You can use the sampler by just instantiating the sampler class and calling the sample() method. This method returns to the path were the data was saved, you can reuse it for calling the postprocessing. The example goes as follows:
+You can use the sampler by just instantiating the sampler class and calling the sample() method. This method returns to the path where the data was saved, you can reuse it for calling the postprocessing. The example goes as follows:
   ```
     import matplotlib
     matplotlib.use('Agg') # To allow non-graphical plotting
@@ -168,9 +168,9 @@ You can use the sampler by just instantiating the sampler class and calling the 
   ```
 ## 2. Training
 
-It has a default algorithm to train the data taking into account the conversion into nano-Amperes. It performs a gradient descent-based regression problem with a given neural network structure. The neural network structure can be defined using printing the information in nano-Amperes, as the root mean squared error. Note that the model is trained with the original nA current, and not the converted-to-voltage value that comes out from the operational amplifier. 
+It has a default algorithm to train the data considering the conversion into nano-Amperes. It performs a gradient descent-based regression problem with a given neural network structure. The neural network structure can be defined using printing the information in nano-Amperes, as the root mean squared error. Note that the model is trained with the original nA current, and not the converted-to-voltage value that comes out from the operational amplifier. 
 
-It also creates several useful plots to check how the training went and compare the regions with most error in the model. The default YAML configurations (smg_configs.yaml) for this task are:
+It also creates several useful plots to check how the training went and compare the regions with most errors in the model. The default YAML configurations (smg_configs.yaml) for this task are:
 ```
 results_base_dir: tmp/output/conv_model # Path to the directory where output files are saved.
 
@@ -195,18 +195,18 @@ hyperparameters: # Neural Network Hyperparameters for training phase;
 data:
   dataset_paths:
     ["/home/unai/Downloads/model_data/changing_phase/postprocessed_data.npz"]
-    # Paths to the sampled data, which should be either gathered in training, validation, and testing data or splitted later with split_percentages
+    # Paths to the sampled data, which should be either gathered in training, validation and testing data or split later with split_percentages
  
 
-  steps: 3
-  batch_size: 256
-  worker_no: 0
-  pin_memory: False
+  steps: 3 # Number of steps that the dataset will skip
+  batch_size: 256 # Batch size used during training
+  worker_no: 0 # how many subprocesses to use for data loading. 0 means that the data will be loaded in the main process. (default: 0)
+  pin_memory: False # If True, the data loader will copy Tensors into device/CUDA pinned memory before returning them. 
 
-  split_percentages: # Default config. where you have collected seperated data for training, validation, and testing data in seperate measurements. # Only works if there is a single dataset path
+  split_percentages: # Default config. where you have collected separate data for training, validation, and testing data in separate measurements. # Only works if there is a single dataset path
     - 0.8 # Training data
-    - 0.1
     - 0.1 # Dev/validation data
+    - 0.1 # Test data
 
 ```
 

@@ -211,8 +211,9 @@ data:
 ```
 
 ### 2.1 Usage example of training
-```
 
+The training process, can be run as follows:
+```
 from brainspy.utils.io import load_configs
 from bspysmg.model.training import generate_surrogate_model
 
@@ -220,12 +221,32 @@ smg_configs = load_configs('smg_configs.yaml')
 generate_surrogate_model(smg_configs)
 ```
 
+### 2.1 Usage example of the whole pipeline
+
+```
+    import matplotlib
+    matplotlib.use('Agg')
+    from brainspy.utils.io import load_configs
+    from bspysmg.data.sampling import Sampler
+    from bspysmg.data.postprocess import post_process
+    from bspysmg.model.training import generate_surrogate_model
+
+    smg_configs = load_configs("smg_configs_template.yaml")
+    sampler_configs = load_configs('sampling_configs_template.yaml')
+    sampler = Sampler(sampler_configs)
+    dataset_path = sampler.sample()
+    _, outputs, _ = post_process(dataset_path,clipping_value=None)
+    smg_configs['data']['dataset_paths'] = [dataset_path]
+    generate_surrogate_model(smg_configs)  
+```
+
 ## 3. Utils
+### 3.1 IV Curves
 
-### 3.1 Consistency
+### 3.2 Consistency
 
-### 3.2 Inputs
+### 3.3 Inputs
 
-### 3.3 Pipeline
+### 3.4 Pipeline
 
-### 3.4 Plots
+### 3.5 Plots

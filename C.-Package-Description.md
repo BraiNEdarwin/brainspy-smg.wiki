@@ -152,19 +152,19 @@ It reads the IO.dat file and converts it into a NumPy array, saving it together 
   ### 1.4 Usage Example of data acquisition and postprocessing
 You can use the sampler by just instantiating the sampler class and calling the sample() method. This method returns to the path where the data was saved, you can reuse it for calling the postprocessing. The example goes as follows:
   ```
-    import matplotlib
-    matplotlib.use('Agg') # To allow non-graphical plotting
+import matplotlib
+matplotlib.use('Agg') # To allow non-graphical plotting
 
-    from brainspy.utils.io import load_configs # To allow loading configs from a yaml file
-    from bspysmg.data.postprocess import post_process
+from brainspy.utils.io import load_configs # To allow loading configs from a yaml file
+from bspysmg.data.postprocess import post_process
 
-    sampling_configs = load_configs('sampling_configs.yaml')
+sampling_configs = load_configs('sampling_configs.yaml')
 
-    sampler = Sampler(sampling_configs)
-    path_to_data = sampler.sample()
+sampler = Sampler(sampling_configs)
+path_to_data = sampler.sample()
 
-    inputs, outputs, info_dictionary = post_process(path_to_data, clipping_value=None)
-    print(f"max out {OUTPUTS.max()} max min {OUTPUTS.min()} shape {OUTPUTS.shape}"
+inputs, outputs, info_dictionary = post_process(path_to_data, clipping_value=None)
+print(f"max out {OUTPUTS.max()} max min {OUTPUTS.min()} shape {OUTPUTS.shape}"
   ```
 ## 2. Training
 
@@ -224,20 +224,23 @@ generate_surrogate_model(smg_configs)
 ### 2.1 Usage example of the whole pipeline
 The whole pipeline for gathering data and training a surrogate model can also be executed all together, as follows:
 ```
-    import matplotlib
-    matplotlib.use('Agg')
-    from brainspy.utils.io import load_configs
-    from bspysmg.data.sampling import Sampler
-    from bspysmg.data.postprocess import post_process
-    from bspysmg.model.training import generate_surrogate_model
+import matplotlib
+matplotlib.use('Agg')
 
-    smg_configs = load_configs("smg_configs_template.yaml")
-    sampler_configs = load_configs('sampling_configs_template.yaml')
-    sampler = Sampler(sampler_configs)
-    dataset_path = sampler.sample()
-    _, outputs, _ = post_process(dataset_path,clipping_value=None)
-    smg_configs['data']['dataset_paths'] = [dataset_path]
-    generate_surrogate_model(smg_configs)  
+from brainspy.utils.io import load_configs
+from bspysmg.data.sampling import Sampler
+from bspysmg.data.postprocess import post_process
+from bspysmg.model.training import generate_surrogate_model
+
+smg_configs = load_configs("smg_configs_template.yaml")
+sampler_configs = load_configs('sampling_configs_template.yaml')
+
+sampler = Sampler(sampler_configs)
+dataset_path = sampler.sample()
+_, outputs, _ = post_process(dataset_path,clipping_value=None)
+
+smg_configs['data']['dataset_paths'] = [dataset_path]
+generate_surrogate_model(smg_configs)  
 ```
 
 ## 3. Utils

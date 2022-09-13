@@ -251,6 +251,81 @@ The IV curves are used to measure the current to voltage relationship of a singl
 #### 3.1.1 Simple IV Curves
 These sorts of IV curves are 
 
+```
+processor_type: 'cdaq_to_cdaq'
+waveform:
+  plateau_length: 30
+  slope_length: 30
+
+driver:
+
+    amplification: [39.5] # Amplification factor of Amplifier;
+    # Maximum/Minimum measured current: +158/-158 nA
+    # Maximum/Minimum Op Amp. output voltage: +4/-4 V
+    # Amplification equation: abs(Maximum measured current)/abs(Maximum Op. Amp output voltage)
+    # Amplification: 158/4 = 39.5
+    # Note that amplification value should be re-calculated for each setup seperately.
+
+    inverted_output: True # If the amplifier circuitry is inverting amplifier
+
+    instruments_setup: 
+      multiple_devices: False # If True, device names (e.g., A: ) should be specified
+      # If false, device names should be removed.
+
+      trigger_source: cDAQ2
+      activation_sampling_frequency: 5000 # Digital-to-Analogue Converter module update rate
+      readout_sampling_frequency: 10000 # Analogue-to-Digital Converter sampling rate
+      average_io_point_difference: True # Averaging mode of the ADC output;
+      #If true, the oversampled points will be averaged,
+      #If false, the oversampled points will be presented as they are.
+      activation_instrument: cDAQ2Mod2
+      activation_channels: [6, 0, 7, 5, 2, 4, 3] # Analogue output channels of DAC
+      activation_voltage_ranges:
+        [
+          [-0.8, 0.8],
+          [-0.8, 0.8],
+          [-0.8, 0.8],
+          [-0.8, 0.8],
+          [-0.8, 0.8],
+          [-0.8, 0.8],
+          [-0.8, 0.8],
+        ]
+      activation_channel_mask: [1, 1, 1, 1, 1, 1, 1]
+      readout_instrument: cDAQ2Mod8
+      readout_channels: [0] # Analogue input channel(s) of ADC
+```
+
+```
+import matplotlib.pyplot as plt
+from brainspy.utils.io import load_configs
+from bspysmg.utils.iv.simple import IVMeasurement
+
+configs = load_configs('configs_simple.yaml')
+measurement = IVMeasurement(configs)
+
+electrode_idx = 0
+inputs, outputs = measurement.iv_curve(
+            measurement.driver.get_voltage_ranges()[electrode_idx, 0].item(),
+            measurement.driver.get_voltage_ranges()[electrode_idx, 1].item(),
+            point_no=1000,
+            input_electrode=electrode_idx,
+            show_plot=True,
+            close=True)
+
+plt.figure()
+plt.plot(inputs, label='Inputs (V)')
+plt.xlabel('Point number')
+plt.ylabel('Voltage (V)')
+plt.title('Input voltage sent to the device')
+
+plt.figure()
+plt.plot(inputs, outputs)
+plt.xlabel('Voltage (V)')
+plt.ylabel('Current (nA)')
+plt.title('I\V curve')
+
+plt.show()
+```
 #### 3.1.2 Multiple IV curves
 These IV curves have been created in order to measure the electrodes of more than one devices, in PCBs that are compatible for this purpose. This can speed up the device characterisation process, especially when looking for working devices.
 

@@ -248,8 +248,143 @@ generate_surrogate_model(smg_configs)
 ### 3.1 IV Curves
 The IV curves are used to measure the current to voltage relationship of a single activation electrode against a single output electrode. This can be used for characterising devices. More information about IV curves can be found in the jupyter notebooks of https://github.com/brainedarwin/brainspy-tasks
 
-### 3.1.1 Simple IV Curves
+#### 3.1.1 Simple IV Curves
 These sorts of IV curves are 
+
+#### 3.1.2 Multiple IV curves
+These IV curves have been created in order to measure the electrodes of more than one devices, in PCBs that are compatible for this purpose. This can speed up the device characterisation process, especially when looking for working devices.
+
+Here is an example on how the YAML configurations for a measuring iv curves on all electrodes of two different devices looks like:
+```
+results_base_dir: 'temp/test/multpleIV' # directory path to save the results' figures
+
+show_plots: True
+
+devices: ["A","B"] # Name of the devices to be measures;
+# if you are measuring a single device, you can specify the name, for example: devices: ["A"]
+# if you are measuring multiple devices, you can specify the names, for example: ["A", "B"]
+
+shape: 1000 # Number of data points to be measured for the I/V curves;
+# the more the numbers, the longer the measurement time
+
+input_signal: # Type of the signal for measuring I/V curves; 'sawtooth' is recommended.
+  input_signal_type: 'sawtooth'
+  time_in_seconds: 0.2
+  direction: 'up'
+driver:
+    instrument_type: 'cdaq_to_cdaq'
+    amplification: [39.5] # Amplification factor of Amplifier;
+    # Maximum/Minimum measured current: +158/-158 nA
+    # Maximum/Minimum Op Amp. output voltage: +4/-4 V
+    # Amplification equation: abs(Maximum measured current)/abs(Maximum Op. Amp output voltage)
+    # Amplification: 158/4 = 39.5
+    # Note that amplification value should be re-calculated for each setup seperately.
+
+    inverted_output: True # If the amplifier circuitry is inverting amplifier
+
+    instruments_setup: 
+      multiple_devices: True # If True, device names (e.g., A: ) should be specified
+      # If false, device names should be removed.
+
+      trigger_source: cDAQ2
+      activation_sampling_frequency: 5000 # Digital-to-Analogue Converter module update rate
+      readout_sampling_frequency: 10000 # Analogue-to-Digital Converter sampling rate
+      average_io_point_difference: True # Averaging mode of the ADC output;
+      #If true, the oversampled points will be averaged,
+      #If false, the oversampled points will be presented as they are.
+
+      A:
+            activation_instrument: cDAQ2Mod2
+            activation_channels: [6, 0, 7, 5, 2, 4, 3] # Analogue output channels of DAC
+            activation_voltage_ranges:
+              [
+                [-0.8, 0.8],
+                [-0.8, 0.8],
+                [-0.8, 0.8],
+                [-0.8, 0.8],
+                [-0.8, 0.8],
+                [-0.8, 0.8],
+                [-0.8, 0.8],
+              ]
+            activation_channel_mask: [1, 1, 1, 1, 1, 1, 1]
+            readout_instrument: cDAQ2Mod8
+            readout_channels: [0] # Analogue input channel(s) of ADC
+      B:
+        activation_instrument: cDAQ2Mod1
+        activation_channels: [4, 3, 5, 2, 0, 7, 1] # Analogue output channels of DAC
+        activation_voltage_ranges:
+          [
+            [-0.35, 0.15],
+            [-1.2, 0.8],
+            [-1.2, 1.2],
+            [-1.2, 1.2],
+            [-1.2, 1.2],
+            [-1.2, 0.8],
+            [-0.35, 0.2],
+          ]
+        activation_channel_mask: [1, 1, 1, 1, 1, 1, 1]
+        readout_instrument: cDAQ2Mod8
+        readout_channels: [3] # Analogue input channel(s) of ADC
+
+      # C:
+      #   activation_instrument: cDAQ2Mod3
+      #   activation_channels: [14, 7, 13, 8, 10, 11, 12] # Analogue output channels of DAC
+      #   activation_voltage_ranges:
+      #     [
+      #       [-0.1, 0.1],
+      #       [-0.5, 0.5],
+      #       [-0.5, 0.5],
+      #       [-0.5, 0.5],
+      #       [-0.5, 0.5],
+      #       [-0.5, 0.5],
+      #       [-0.5, 0.5],
+      #     ]
+      #   activation_channel_mask: [1, 1, 1, 1, 1, 1, 1]
+      #   readout_instrument: cDAQ2Mod8
+      #   readout_channels: [2] # Analogue input channel(s) of ADC
+
+      # D:
+      #   activation_instrument: cDAQ2Mod3
+      #   activation_channels: [0, 2, 5, 3, 4, 6, 1] # Analogue output channels of DAC
+      #   activation_voltage_ranges:
+      #     [
+      #       [-0.4, 0.4],
+      #       [-0.4, 0.4],
+      #       [-0.4, 0.4],
+      #       [-0.4, 0.4],
+      #       [-0.4, 0.4],
+      #       [-0.4, 0.4],
+      #       [-0.4, 0.4],
+      #     ]
+      #   activation_channel_mask: [1, 1, 1, 1, 1, 1, 1]
+      #   readout_instrument: cDAQ2Mod8
+      #   readout_channels: [4] # Analogue input channel(s) of ADC
+
+      # E:
+      #   activation_instrument: cDAQ2Mod1
+      #   activation_channels: [10, 13, 9, 14, 8, 15, 11] # Analogue output channels of DAC
+      #   activation_voltage_ranges:
+      #     [[-0.5, 0.5], [-0.5, 0.5], [-0.5, 0.5], [-0.5, 0.5], [-0.5, 0.5], [-0.5, 0.5], [-0.5, 0.5]]
+      #   activation_channel_mask: [1, 1, 1, 1, 1, 1, 1]
+      #   readout_instrument: cDAQ2Mod8
+      #   readout_channels: [1] # Analogue input channel(s) of ADC
+```
+
+Then, the execution of the multiple IV curves measurement is as follows:
+
+```
+from brainspy.utils.io import load_configs
+from bspysmg.utils.plots import multi_iv_plot
+from bspysmg.utils.iv.multiple import MultiIVMeasurement
+
+configs = load_configs('configs.yaml')
+
+test = MultiIVMeasurement(configs)
+configs, inputs, output = test.run_test()
+multi_iv_plot(configs, inputs, output)
+```
+
+
 
 ### 3.2 Consistency
 

@@ -224,6 +224,7 @@ generate_surrogate_model(smg_configs)
 ### 2.1 Usage example of the whole pipeline
 The whole pipeline for gathering data and training a surrogate model can also be executed all together, as follows:
 ```
+import os
 import matplotlib
 matplotlib.use('Agg')
 
@@ -239,7 +240,7 @@ sampler = Sampler(sampler_configs)
 dataset_path = sampler.sample()
 _, outputs, _ = post_process(dataset_path,clipping_value=None)
 
-smg_configs['data']['dataset_paths'] = [dataset_path]
+smg_configs['data']['dataset_paths'] = [os.path.join(dataset_path,'postprocessed_data.npz')]
 generate_surrogate_model(smg_configs)  
 ```
 

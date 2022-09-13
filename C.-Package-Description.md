@@ -222,7 +222,7 @@ generate_surrogate_model(smg_configs)
 ```
 
 ### 2.1 Usage example of the whole pipeline
-
+The whole pipeline for gathering data and training a surrogate model can also be executed all together, as follows:
 ```
     import matplotlib
     matplotlib.use('Agg')

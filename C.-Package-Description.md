@@ -246,11 +246,12 @@ generate_surrogate_model(smg_configs)
 
 ## 3. Utils
 ### 3.1 IV Curves
+The IV curves are used to measure the current to voltage relationship of a single activation electrode against a single output electrode. This can be used for characterising devices. More information about IV curves can be found in the jupyter notebooks of https://github.com/brainedarwin/brainspy-tasks
+
+### 3.1.1 Simple IV Curves
+These sorts of IV curves are 
 
 ### 3.2 Consistency
 
-### 3.3 Inputs
-
-### 3.4 Pipeline
-
-### 3.5 Plots
+### 3.3 Inputs and Plots
+These libraries contain, respectively, the generation of sawtooth and sinewave inputs for sampling devices, as well as relevant plots that are used through the whole library. 

@@ -21,7 +21,7 @@ import numpy as np
 data = np.loadtxt("IO.dat")
 ```
 
-The default YAML configurations to perform this task are as follows:
+The default YAML configurations (sampling_configs.yaml) to perform this task are as follows:
 ```
 save_directory: tmp/my_save_dir # directory path to save the sampled data
 data_name: awesome_device # Please specify a proper name for your sampling measurement.
@@ -158,7 +158,7 @@ You can use the sampler by just instantiating the sampler class and calling the 
     from brainspy.utils.io import load_configs # To allow loading configs from a yaml file
     from bspysmg.data.postprocess import post_process
 
-    sampling_configs = load_configs('configs/sampling/sampling_configs_template_cdaq_to_cdaq.yaml')
+    sampling_configs = load_configs('sampling_configs.yaml')
 
     sampler = Sampler(sampling_configs)
     path_to_data = sampler.sample()
@@ -170,7 +170,55 @@ You can use the sampler by just instantiating the sampler class and calling the 
 
 It has a default algorithm to train the data taking into account the conversion into nano-Amperes. It performs a gradient descent-based regression problem with a given neural network structure. The neural network structure can be defined using printing the information in nano-Amperes, as the root mean squared error. Note that the model is trained with the original nA current, and not the converted-to-voltage value that comes out from the operational amplifier. 
 
-It also creates several useful plots to check how the training went and compare the regions with most error in the model. The default 
+It also creates several useful plots to check how the training went and compare the regions with most error in the model. The default YAML configurations (smg_configs.yaml) for this task are:
+```
+results_base_dir: tmp/output/conv_model # Path to the directory where output files are saved.
+
+model_structure: # Surrogate model Neural Network model structure;
+  hidden_sizes:
+    - 90
+    - 90
+    - 90
+    - 90
+    - 90
+  D_in: 7
+  D_out: 1
+  batch_norm: False
+  activation: relu
+
+hyperparameters: # Neural Network Hyperparameters for training phase;
+  epochs: 100 # Number of tries on the total training dataset;
+  # Note: The higher the more accurate model on "Training" dataset
+  # Note: Should be chosen appropriately to prevent "Overfitting"
+  learning_rate: 1.0e-03 # The smaller the learning rate the longer time for the model to be trained
+
+data:
+  dataset_paths:
+    ["/home/unai/Downloads/model_data/changing_phase/postprocessed_data.npz"]
+    # Paths to the sampled data, which should be either gathered in training, validation, and testing data or splitted later with split_percentages
+ 
+
+  steps: 3
+  batch_size: 256
+  worker_no: 0
+  pin_memory: False
+
+  split_percentages: # Default config. where you have collected seperated data for training, validation, and testing data in seperate measurements. # Only works if there is a single dataset path
+    - 0.8 # Training data
+    - 0.1
+    - 0.1 # Dev/validation data
+
+```
+
+### 2.1 Usage example of training
+```
+
+from brainspy.utils.io import load_configs
+from bspysmg.model.training import generate_surrogate_model
+
+smg_configs = load_configs('smg_configs.yaml')
+generate_surrogate_model(smg_configs)
+```
 
 ## 3. Utils
 

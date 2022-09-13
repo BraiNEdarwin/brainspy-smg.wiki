@@ -1,0 +1,1 @@
+Check the troubleshooting from https://github.com/BraiNEdarwin/brains-py/wiki/F.-Troubleshooting

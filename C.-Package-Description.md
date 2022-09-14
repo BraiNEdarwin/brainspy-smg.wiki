@@ -466,6 +466,18 @@ multi_iv_plot(configs, inputs, output)
 
 
 ### 3.2 Consistency
+The consistency checks help you gauge how much a device has varied in behaviour, in comparison to how it was behaving before. Whenever data is postprocessed, certain information is left aside for these sorts of tests (i.e., charging signal and the reference batch). The consistency check passes the charging data to the hardware device, in order to leave it in a state as similar as possible as how it was before. The consistency check then passes the reference batch, and compares how the device output is against how it was before. You can do it in several runs, and it will provide you with plots about the mean and standard deviation of all those runs.
 
+In order to execute the consistency check, you can do it as follows:
+```
+from bspysmg.utils.consistency import consistency_check
+
+consistency_check(
+        'path/to/your/data/your_data_2022_06_21_172326', # Path to the folder where the sampling was saved and postprocessed
+        repetitions=10, # Number of repetitions you want to perform
+        )
+```
+
+It also accepts for a surrogate model to be passed to the argument model, and it will also perform the comparison against the trained model. You should simply load the model as a Processor instance, and load the trained weights. Then pass the instance to the model argument of the consistency check.
 ### 3.3 Inputs and Plots
 These libraries contain, respectively, the generation of sawtooth and sinewave inputs for sampling devices, as well as relevant plots that are used through the whole library. 

@@ -246,10 +246,12 @@ generate_surrogate_model(smg_configs)
 
 ## 3. Utils
 ### 3.1 IV Curves
-The IV curves are used to measure the current to voltage relationship of a single activation electrode against a single output electrode. This can be used for characterising devices. More information about IV curves can be found in the jupyter notebooks of https://github.com/brainedarwin/brainspy-tasks
+The IV curves are used to measure the current to voltage relationship of a single activation electrode against a single output electrode. It sends a sawtooth like signal from zero, to a minimum voltage range, to a maximum voltage range and back to zero. It measures the output with regard to this input. This method can be used for characterising devices. More information about IV curves can be found in the jupyter notebooks of https://github.com/brainedarwin/brainspy-tasks
 
 #### 3.1.1 Simple IV Curves
-These sorts of IV curves are 
+For making a measurement on a single electrode of a device, the object IVMeasurement can be used. It is the most simple and flexible approach for doing these sorts of measurements. Measurements can be done over hardware devices or surrogate models. You can either measure a single electrode or loop it around in order to perform more than one IV measurement on different electrodes. How the data of the measurements is stored or plotted is left to the users of the library.
+
+Below, you can find an example of the configurations needed to do this on hardware:
 
 ```
 processor_type: 'cdaq_to_cdaq'
@@ -295,6 +297,8 @@ driver:
       readout_channels: [0] # Analogue input channel(s) of ADC
 ```
 
+With the corresponding code for doing a single measurement. 
+
 ```
 import matplotlib.pyplot as plt
 from brainspy.utils.io import load_configs
@@ -305,21 +309,21 @@ measurement = IVMeasurement(configs)
 
 electrode_idx = 0
 inputs, outputs = measurement.iv_curve(
-            measurement.driver.get_voltage_ranges()[electrode_idx, 0].item(),
-            measurement.driver.get_voltage_ranges()[electrode_idx, 1].item(),
-            point_no=1000,
-            input_electrode=electrode_idx,
-            show_plot=True,
-            close=True)
+            measurement.driver.get_voltage_ranges()[electrode_idx, 0].item(), # Take the minimum of the ranges of all the activation electrodes
+            measurement.driver.get_voltage_ranges()[electrode_idx, 1].item(), # Take the maximum of the ranges of all the activation electrodes
+            point_no=1000, # Number of points that will be used to produce the sawtooth signal that will be sent.
+            input_electrode=electrode_idx, # What electrode number will be measured. This can be used within a for loop to measure all of them
+            show_plot=True, # Whether to show the plots or not
+            close=True) # Whether to close the drivers after doing a measurement. If you are doing a for loop over this method, you should set it to False, and then either close it manually by calling measurement.close_driver() after preforming the for loop or make sure that the last time you call the method close=False.
 
 plt.figure()
-plt.plot(inputs, label='Inputs (V)')
+plt.plot(inputs, label='Inputs (V)') # Simple plot over the inputs that were sent to the device
 plt.xlabel('Point number')
 plt.ylabel('Voltage (V)')
 plt.title('Input voltage sent to the device')
 
 plt.figure()
-plt.plot(inputs, outputs)
+plt.plot(inputs, outputs) # Simple plot on the IV curve response
 plt.xlabel('Voltage (V)')
 plt.ylabel('Current (nA)')
 plt.title('I\V curve')
